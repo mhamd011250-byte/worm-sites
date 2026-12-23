@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تطبيقاتي | My Apps</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f0f6fc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --primary: #0284c7;
+            --primary-gradient: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+            --nav-bg: rgba(255, 255, 255, 0.96);
+            --border-color: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            --green-badge: #10b981;
+        }
+
+        body.dark-mode {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --nav-bg: rgba(30, 41, 59, 0.96);
+            --border-color: #334155;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding-top: 75px;
+            padding-bottom: 95px;
+            transition: background-color 0.25s, color 0.25s;
+            min-height: 100vh;
+        }
+
+        .top-header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 65px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .icon-btn {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; cursor: pointer; position: relative;
+        }
+
+        .notif-dot {
+            position: absolute; top: 8px; right: 8px;
+            width: 8px; height: 8px;
+            background: #ef4444; border-radius: 50%;
+            display: none;
+        }
+
+        .brand-logo {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 800; font-size: 18px; color: var(--primary);
+        }
+
+        .brand-logo .logo-box {
+            width: 38px; height: 38px;
+            background: var(--card-bg); border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15);
+            border: 1px solid var(--border-color);
+            color: var(--primary); font-size: 20px;
+        }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 15px; }
+        .tab-section { display: none; animation: fadeIn 0.25s ease; }
+        .tab-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .verified-dev-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(2, 132, 199, 0.12);
+            color: #0284c7;
+            border: 1px solid rgba(2, 132, 199, 0.25);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            vertical-align: middle;
+        }
+
+        .verified-dev-badge i {
+            color: #0ea5e9;
+            font-size: 12px;
+        }
+
+        .hero-card {
+            background: var(--primary-gradient);
+            border-radius: 24px;
+            padding: 35px 20px;
+            text-align: center;
+            color: #fff;
+            box-shadow: 0 15px 30px -10px rgba(2, 132, 199, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .hero-logo-card {
+            width: 90px; height: 90px;
+            background: #fff; border-radius: 22px;
+            margin: 0 auto 18px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            color: var(--primary);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .hero-logo-card i { font-size: 32px; margin-bottom: 4px; }
+        .hero-logo-card span { font-size: 12px; font-weight: 900; color: #0f172a; }
+
+        .hero-pill {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px; border-radius: 20px;
+            font-size: 13px; font-weight: 700; margin-bottom: 12px;
+        }
+
+        .hero-card h1 { font-size: 26px; font-weight: 900; margin-bottom: 10px; }
+        .hero-card p { font-size: 14px; opacity: 0.92; line-height: 1.6; margin-bottom: 22px; }
+
+        .hero-btn {
+            background: #fff; color: var(--primary);
+            border: none; padding: 12px 28px; border-radius: 14px;
+            font-size: 15px; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .promo-banner {
+            background: var(--card-bg);
+            border-radius: 20px; padding: 18px;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: var(--shadow); border: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .promo-text .badge-new {
+            background: #0284c7; color: #fff;
+            font-size: 11px; padding: 3px 10px; border-radius: 12px;
+            font-weight: 700; display: inline-block; margin-bottom: 6px;
+        }
+
+        .promo-text h3 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+        .promo-text p { font-size: 12px; color: var(--text-sub); }
+
+        .promo-icon {
+            width: 55px; height: 55px; border-radius: 16px;
+            background: var(--primary-gradient); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; flex-shrink: 0;
+        }
+
+        .admin-banner-alert {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            padding: 12px 15px;
+            border-radius: 16px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title h2 { font-size: 22px; font-weight: 800; }
+        .section-title p { font-size: 13px; color: var(--text-sub); }
+
+        .section-badge-icon {
+            width: 48px; height: 48px; border-radius: 14px;
+            background: var(--primary); color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+        }
+
+        .top-rated-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 14px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .top-rated-title {
+            font-size: 15px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #f59e0b;
+        }
+
+        .top-rated-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .top-rated-mini-card {
+            min-width: 175px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 10px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .app-card {
+            background: var(--card-bg);
+            border-radius: 22px; padding: 16px; margin-bottom: 15px;
+            box-shadow: var(--shadow); border: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .app-card.featured-card { border: 2px solid #f59e0b; }
+
+        .app-card-top { display: flex; align-items: flex-start; gap: 14px; }
+
+        .app-icon {
+            width: 68px; height: 68px; border-radius: 18px;
+            object-fit: cover; background: #e2e8f0; flex-shrink: 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .app-info { flex: 1; }
+        .app-info h3 { font-size: 17px; font-weight: 800; margin-bottom: 5px; }
+        .app-info p {
+            font-size: 13px; color: var(--text-sub); line-height: 1.5;
+            display: -webkit-box; -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+
+        .featured-tag {
+            background: #fef3c7; color: #b45309;
+            font-size: 11px; font-weight: 800;
+            padding: 2px 8px; border-radius: 8px;
+            display: inline-block; margin-bottom: 5px;
+        }
+
+        .app-arrow-btn {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--bg-color); border: none; color: var(--text-main);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0; margin-top: 15px;
+        }
+
+        .app-card-footer {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-top: 14px; padding-top: 12px;
+            border-top: 1px solid var(--border-color); font-size: 12px;
+            gap: 8px; flex-wrap: wrap;
+        }
+
+        .app-category {
+            color: var(--text-sub); font-weight: 600;
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        .app-status {
+            color: var(--green-badge); font-weight: 700;
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        .service-card {
+            background: var(--card-bg); border-radius: 20px; padding: 16px;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: var(--shadow); border: 1px solid var(--border-color);
+            margin-bottom: 16px; cursor: pointer;
+        }
+
+        .service-right { display: flex; align-items: center; gap: 14px; }
+
+        .service-icon-box {
+            width: 52px; height: 52px; border-radius: 16px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+        }
+
+        .service-text h3 { font-size: 16px; font-weight: 800; margin-bottom: 3px; }
+        .service-text p { font-size: 12px; color: var(--text-sub); }
+
+        .empty-service-box {
+            background: var(--card-bg); border-radius: 22px;
+            padding: 45px 20px; text-align: center;
+            border: 1px solid var(--border-color); box-shadow: var(--shadow);
+        }
+
+        .empty-service-box .grid-icon {
+            width: 60px; height: 60px; background: var(--bg-color);
+            color: var(--primary); border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; margin: 0 auto 15px;
+        }
+
+        .form-card {
+            background: var(--card-bg); border-radius: 22px; padding: 20px;
+            box-shadow: var(--shadow); border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block; font-size: 13px; font-weight: 700;
+            margin-bottom: 6px; color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%; padding: 12px 14px; border-radius: 12px;
+            border: 1px solid var(--border-color); background: var(--bg-color);
+            color: var(--text-main); font-size: 14px; outline: none;
+        }
+
+        .form-control:focus { border-color: var(--primary); }
+
+        .file-upload-box {
+            border: 2px dashed var(--primary);
+            background: rgba(2, 132, 199, 0.05);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .file-upload-box i { font-size: 24px; color: var(--primary); margin-bottom: 6px; }
+        .file-upload-box p { font-size: 13px; font-weight: 700; color: var(--text-main); }
+        .file-upload-box span { font-size: 11px; color: var(--text-sub); display: block; margin-top: 3px; }
+
+        .gallery-preview-grid {
+            display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;
+        }
+
+        .gallery-thumb {
+            width: 64px; height: 92px; object-fit: cover;
+            border-radius: 10px; border: 1px solid var(--border-color);
+        }
+
+        .app-screenshots-row {
+            display: flex; gap: 10px; overflow-x: auto;
+            padding-bottom: 6px; margin-bottom: 14px;
+        }
+
+        .app-screenshots-row img {
+            width: 110px; height: 180px; object-fit: cover;
+            border-radius: 14px; border: 1px solid var(--border-color);
+            flex-shrink: 0; cursor: pointer;
+        }
+
+        .app-meta-badges {
+            display: flex; justify-content: center; gap: 8px;
+            flex-wrap: wrap; margin-top: 8px;
+        }
+
+        .meta-pill {
+            background: var(--bg-color); border: 1px solid var(--border-color);
+            padding: 4px 10px; border-radius: 10px;
+            font-size: 12px; font-weight: 700; color: var(--text-main);
+        }
+
+        .star-rating-box {
+            background: var(--bg-color); padding: 12px; border-radius: 14px;
+            text-align: center; margin-bottom: 14px; border: 1px solid var(--border-color);
+        }
+
+        .stars-row {
+            display: flex; justify-content: center; gap: 8px;
+            font-size: 24px; margin: 8px 0; cursor: pointer;
+        }
+
+        .stars-row i { color: #cbd5e1; transition: transform 0.15s, color 0.15s; }
+        .stars-row i.active { color: #f59e0b; }
+
+        .comments-box {
+            margin-top: 16px; border-top: 1px solid var(--border-color); padding-top: 14px;
+        }
+
+        .comment-item {
+            background: var(--bg-color); padding: 10px 12px;
+            border-radius: 12px; margin-bottom: 8px; font-size: 13px;
+        }
+
+        .profile-stats-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 10px; margin-top: 12px;
+        }
+
+        .stat-box {
+            background: var(--bg-color); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 12px; text-align: center;
+        }
+
+        .stat-box strong { display: block; font-size: 18px; color: var(--primary); }
+        .stat-box span { font-size: 12px; color: var(--text-sub); }
+
+        .admin-grid-stats {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 8px; margin-bottom: 14px;
+        }
+
+        .admin-mini-stat {
+            background: var(--bg-color); border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 10px 6px; text-align: center;
+        }
+
+        .admin-mini-stat b { display: block; font-size: 17px; color: #f59e0b; }
+        .admin-mini-stat small { font-size: 11px; color: var(--text-sub); }
+
+        .admin-tool-box {
+            background: var(--bg-color); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 12px; margin-bottom: 12px;
+        }
+
+        .toggle-type-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .type-pill {
+            flex: 1; padding: 7px; border-radius: 10px;
+            border: 1px solid var(--border-color); background: var(--bg-color);
+            color: var(--text-sub); font-size: 12px; font-weight: 700;
+            cursor: pointer; text-align: center;
+        }
+        .type-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .btn-primary {
+            width: 100%; padding: 13px; border-radius: 12px;
+            border: none; background: var(--primary-gradient);
+            color: #fff; font-size: 15px; font-weight: 800;
+            cursor: pointer; margin-top: 5px;
+        }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-danger {
+            background: #ef4444; color: #fff; border: none;
+            padding: 7px 12px; border-radius: 8px;
+            font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+
+        .btn-success {
+            background: #10b981; color: #fff; border: none;
+            padding: 7px 12px; border-radius: 8px;
+            font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+
+        .btn-warning {
+            background: #f59e0b; color: #fff; border: none;
+            padding: 7px 12px; border-radius: 8px;
+            font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 12px; left: 12px; right: 12px;
+            max-width: 576px; margin: 0 auto; height: 70px;
+            background: var(--nav-bg); backdrop-filter: blur(12px);
+            border-radius: 24px; display: flex; align-items: center;
+            justify-content: space-around;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            border: 1px solid var(--border-color); z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            color: var(--text-sub); text-decoration: none;
+            font-size: 11px; font-weight: 700; cursor: pointer;
+            padding: 8px 10px; border-radius: 16px;
+            transition: all 0.2s; position: relative;
+        }
+
+        .nav-item i { font-size: 19px; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary); background: rgba(2, 132, 199, 0.12); }
+        .nav-item.active::before {
+            content: ''; position: absolute; top: 0;
+            width: 24px; height: 3px; background: var(--primary);
+            border-radius: 0 0 4px 4px;
+        }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.65); display: none;
+            align-items: center; justify-content: center;
+            z-index: 2000; padding: 15px;
+        }
+
+        .modal-box {
+            background: var(--card-bg); width: 100%; max-width: 460px;
+            border-radius: 24px; padding: 22px; max-height: 88vh;
+            overflow-y: auto; position: relative;
+        }
+
+        .close-modal {
+            position: absolute; top: 15px; left: 15px;
+            background: var(--bg-color); border: none;
+            width: 32px; height: 32px; border-radius: 50%;
+            color: var(--text-main); cursor: pointer;
+        }
+
+        .search-bar {
+            width: 100%; padding: 12px 16px; border-radius: 16px;
+            border: 1px solid var(--border-color); background: var(--card-bg);
+            color: var(--text-main); margin-bottom: 14px;
+            font-size: 14px; outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <button type="button" class="icon-btn" id="btnOpenNotif" title="الإشعارات">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notif-dot" id="notifDot"></span>
+        </button>
+
+        <div class="brand-logo">
+            <span>تطبيقاتي</span>
+            <div class="logo-box">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <span style="font-size: 14px; font-weight: 700;">My Apps</span>
+        </div>
+
+        <button type="button" class="icon-btn" id="btnThemeToggle" title="الوضع الليلي">
+            <i class="fa-regular fa-moon" id="themeIcon"></i>
+        </button>
+    </header>
+
+    <div class="container">
+
+        <div class="admin-banner-alert" id="globalAnnouncementBox">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span id="globalAnnouncementText"></span>
+        </div>
+
+        <!-- 1. الرئيسية -->
+        <section id="tab-home" class="tab-section active">
+            <div class="hero-card">
+                <div class="hero-logo-card">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>تطبيقاتي</span>
+                </div>
+                <div class="hero-pill">✨ تطبيقاتي | My apps</div>
+                <h1>مرحباً بك في تطبيقاتي</h1>
+                <p>منصة لعرض التطبيقات والمشاريع وتحميلها بسهولة، مع واجهة حديثة وسريعة وتجربة مرتبة على الجوال.</p>
+                <button type="button" class="hero-btn" id="btnBrowseApps">
+                    <span>تصفح التطبيقات</span>
+                    <i class="fa-solid fa-table-cells-large"></i>
+                </button>
+            </div>
+
+            <div class="promo-banner" id="btnPromoUpload">
+                <div class="promo-text">
+                    <span class="badge-new">ميزة جديدة 🔥</span>
+                    <h3>ارفع تطبيقك الآن</h3>
+                    <p>أضف رابط تطبيقك وصور من داخل التطبيق بسهولة إلى منصة تطبيقاتي!</p>
+                </div>
+                <div class="promo-icon">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+            </div>
+
+            <h3 style="margin: 22px 0 12px; font-size: 17px; font-weight: 800;">أحدث التطبيقات المضافة</h3>
+            <div id="homeLatestApps"></div>
+        </section>
+
+        <!-- 2. التطبيقات -->
+        <section id="tab-apps" class="tab-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>التطبيقات</h2>
+                    <p>تصفح التطبيقات المتاحة للتحميل</p>
+                </div>
+                <div class="section-badge-icon">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+            </div>
+
+            <!-- التطبيقات الأعلى تقييماً تظهر فوق -->
+            <div class="top-rated-box" id="topRatedSection" style="display: none;">
+                <div class="top-rated-title">
+                    <i class="fa-solid fa-star"></i>
+                    <span>التطبيقات الأعلى تقييماً</span>
+                </div>
+                <div class="top-rated-scroll" id="topRatedList"></div>
+            </div>
+
+            <input type="text" class="search-bar" id="searchInput" placeholder="🔍 ابحث عن تطبيق بالاسم أو القسم...">
+
+            <div id="allAppsList">
+                <p style="text-align: center; color: var(--text-sub); padding: 20px;">جاري تحميل التطبيقات...</p>
+            </div>
+        </section>
+
+        <!-- 3. حسابي + الملف الشخصي + لوحة تحكم المالك -->
+        <section id="tab-account" class="tab-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>حسابي</h2>
+                    <p>ملفك الشخصي، متابعيك، وتطبيقاتك</p>
+                </div>
+                <div class="section-badge-icon" style="background: #ef4444;">
+                    <i class="fa-brands fa-google"></i>
+                </div>
+            </div>
+
+            <div id="authBox" class="form-card">
+                <h3 id="authTitle" style="margin-bottom: 15px; font-weight: 800;">تسجيل الدخول</h3>
+                <div class="form-group" id="nameGroup" style="display: none;">
+                    <label>الاسم بالكامل</label>
+                    <input type="text" id="regName" class="form-control" placeholder="اكتب اسمك">
+                </div>
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="authEmail" class="form-control" placeholder="example@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="authPass" class="form-control" placeholder="••••••••">
+                </div>
+                <button type="button" class="btn-primary" id="authSubmitBtn">دخول</button>
+                <p style="text-align: center; margin-top: 14px; font-size: 13px; color: var(--text-sub);">
+                    <span id="authToggleText">معندكش حساب؟</span>
+                    <a href="javascript:void(0)" id="authToggleLink" style="color: var(--primary); font-weight: 800;">انشئ حساب جديد</a>
+                </p>
+            </div>
+
+            <div id="profileBox" style="display: none;">
+                <div class="form-card">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <h3 id="userDisplayName" style="font-weight: 900; font-size: 19px;">مرحباً</h3>
+                                <span id="ownerVerifiedBadge" class="verified-dev-badge" style="display:none;">
+                                    <i class="fa-solid fa-circle-check"></i> المطور
+                                </span>
+                            </div>
+                            <p id="userDisplayEmail" style="font-size: 12px; color: var(--text-sub); margin-top:3px;"></p>
+                        </div>
+                        <button type="button" class="btn-danger" id="btnLogout">خروج</button>
+                    </div>
+
+                    <div class="profile-stats-grid">
+                        <div class="stat-box">
+                            <strong id="myFollowersCount">0</strong>
+                            <span>عدد المتابعين</span>
+                        </div>
+                        <div class="stat-box">
+                            <strong id="myPublishedAppsCount">0</strong>
+                            <span>التطبيقات المنشورة</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- لوحة تحكم المالك -->
+                <div id="adminDashboard" style="display: none;">
+                    <div class="form-card" style="border: 2px solid #f59e0b;">
+                        <h3 style="color: #f59e0b; margin-bottom: 12px; font-weight: 900;">👑 لوحة تحكم المالك</h3>
+
+                        <div class="admin-grid-stats">
+                            <div class="admin-mini-stat">
+                                <b id="adminTotalUsersCount">0</b>
+                                <small>عدد الحسابات</small>
+                            </div>
+                            <div class="admin-mini-stat">
+                                <b id="adminApprovedCount">0</b>
+                                <small>تطبيق منشور</small>
+                            </div>
+                            <div class="admin-mini-stat">
+                                <b id="adminPendingCount">0</b>
+                                <small>طلب معلق</small>
+                            </div>
+                        </div>
+
+                        <div class="admin-tool-box">
+                            <label style="font-size: 13px; font-weight: 800; display: block; margin-bottom: 6px;">📢 إرسال إشعار للجميع</label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="text" id="adminNotifText" class="form-control" placeholder="اكتب نص الإشعار...">
+                                <button type="button" class="btn-primary" id="btnSendNotif" style="width: auto; padding: 0 16px; margin: 0;">نشر</button>
+                            </div>
+                        </div>
+
+                        <div class="admin-tool-box">
+                            <label style="font-size: 13px; font-weight: 800; display: block; margin-bottom: 6px;">📌 شريط تنبيه أعلى الموقع</label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="text" id="adminAnnouncementInput" class="form-control" placeholder="مثال: تم فتح باب رفع التطبيقات!">
+                                <button type="button" class="btn-warning" id="btnSaveAnnouncement">حفظ</button>
+                                <button type="button" class="btn-danger" id="btnClearAnnouncement">إخفاء</button>
+                            </div>
+                        </div>
+
+                        <div class="admin-tool-box" style="display:flex; align-items:center; justify-content:space-between;">
+                            <div>
+                                <div style="font-size:13px; font-weight:800;">🔒 استقبال طلبات رفع التطبيقات</div>
+                                <small id="uploadSystemStatusText" style="color:var(--text-sub);"></small>
+                            </div>
+                            <button type="button" class="btn-success" id="btnToggleUploadsSystem">تبديل الحالة</button>
+                        </div>
+
+                        <div class="admin-tool-box" style="display:flex; align-items:center; justify-content:space-between;">
+                            <span style="font-size:13px; font-weight:800;">🧹 تنظيف الطلبات المعلقة</span>
+                            <button type="button" class="btn-danger" id="btnClearPendingApps">مسح الكل</button>
+                        </div>
+
+                        <h4 style="margin: 12px 0 8px; font-size: 14px; font-weight: 800;">⏳ طلبات التطبيقات المعلقة</h4>
+                        <div id="pendingAppsList"></div>
+
+                        <h4 style="margin: 14px 0 8px; font-size: 14px; font-weight: 800;">📱 إدارة التطبيقات المنشورة</h4>
+                        <div id="adminPublishedAppsList"></div>
+
+                        <h4 style="margin: 14px 0 8px; font-size: 14px; font-weight: 800;">👥 الحسابات المسجلة</h4>
+                        <div id="adminUsersList"></div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 15px 0 10px; font-size: 16px; font-weight: 800;">تطبيقاتي المرفوعة</h3>
+                <div id="myUploadedApps"></div>
+            </div>
+        </section>
+
+        <!-- 4. الخدمات -->
+        <section id="tab-services" class="tab-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>الخدمات</h2>
+                    <p>خدمات المنصة ورفع التطبيقات</p>
+                </div>
+                <div class="section-badge-icon" style="background: #f97316;">
+                    <i class="fa-solid fa-table-cells-large"></i>
+                </div>
+            </div>
+
+            <div class="service-card" id="btnToggleUploadForm">
+                <div class="service-right">
+                    <div class="service-icon-box">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div class="service-text">
+                        <h3>ارفع تطبيقك على المنصة</h3>
+                        <p>أضف رابط التطبيق وصور من داخل التطبيق بسهولة</p>
+                    </div>
+                </div>
+                <button type="button" class="app-arrow-btn" style="margin: 0;"><i class="fa-solid fa-arrow-left"></i></button>
+            </div>
+
+            <div id="uploadAppForm" class="form-card" style="display: none;">
+                <h3 style="margin-bottom: 14px; font-weight: 800;">بيانات التطبيق الجديد</h3>
+
+                <div class="form-group">
+                    <label>اسم التطبيق</label>
+                    <input type="text" id="appName" class="form-control" placeholder="مثال: تزويد مشاهدات انستجرام">
+                </div>
+
+                <div class="form-group">
+                    <label>القسم</label>
+                    <select id="appCategory" class="form-control">
+                        <option value="أدوات">أدوات</option>
+                        <option value="أمن المعلومات">أمن المعلومات</option>
+                        <option value="ألعاب">ألعاب</option>
+                        <option value="تطبيقات معدلة">تطبيقات معدلة</option>
+                        <option value="برمجة وتطوير">برمجة وتطوير</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>مساحة التطبيق (الحجم)</label>
+                    <input type="text" id="appManualSize" class="form-control" placeholder="مثال: 18 MB">
+                </div>
+
+                <div class="form-group">
+                    <label>رابط تحميل التطبيق</label>
+                    <input type="url" id="appLinkUrl" class="form-control" placeholder="https://www.mediafire.com/...">
+                </div>
+
+                <!-- أيقونة التطبيق: صورة من الجهاز أو رابط -->
+                <div class="form-group">
+                    <label>أيقونة التطبيق</label>
+                    <div class="toggle-type-row">
+                        <div class="type-pill active" id="iconTypeFileBtn" onclick="setIconMode('file')">📷 صورة من الجهاز</div>
+                        <div class="type-pill" id="iconTypeUrlBtn" onclick="setIconMode('url')">🔗 رابط صورة</div>
+                    </div>
+                    <div id="iconFileBox" class="file-upload-box" onclick="document.getElementById('appIconFile').click()">
+                        <i class="fa-regular fa-image"></i>
+                        <p id="iconFileName">اضغط لاختيار صورة الأيقونة من الجهاز</p>
+                        <span>PNG, JPG, WEBP</span>
+                        <input type="file" id="appIconFile" accept="image/*" style="display:none" onchange="previewIconName(this)">
+                    </div>
+                    <input type="url" id="appIconUrl" class="form-control" placeholder="https://example.com/icon.png" style="display:none;">
+                </div>
+
+                <!-- صور من داخل التطبيق: صور من الجهاز أو روابط -->
+                <div class="form-group">
+                    <label>صور من داخل التطبيق (تظهر تحت في تفاصيل التطبيق)</label>
+                    <div class="toggle-type-row">
+                        <div class="type-pill active" id="shotsTypeFileBtn" onclick="setShotsMode('file')">📷 صور من الجهاز</div>
+                        <div class="type-pill" id="shotsTypeUrlBtn" onclick="setShotsMode('url')">🔗 روابط صور</div>
+                    </div>
+                    <div id="shotsFileBox" class="file-upload-box" onclick="document.getElementById('appScreenshotsInput').click()">
+                        <i class="fa-solid fa-images"></i>
+                        <p id="screenshotsLabel">اضغط لاختيار صور من داخل التطبيق</p>
+                        <span>يمكنك اختيار أكثر من صورة</span>
+                        <input type="file" id="appScreenshotsInput" accept="image/*" multiple style="display:none" onchange="handleScreenshotsSelection(this)">
+                    </div>
+                    <div id="shotsUrlBox" style="display:none;">
+                        <textarea id="appScreenshotsUrls" class="form-control" rows="2" placeholder="ضع كل رابط صورة في سطر أو مفصول بفاصلة..."></textarea>
+                    </div>
+                    <div class="gallery-preview-grid" id="screenshotsPreviewGrid"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>وصف التطبيق</label>
+                    <textarea id="appDesc" class="form-control" rows="3" placeholder="اكتب وصفاً مختصراً لمميزات التطبيق..."></textarea>
+                </div>
+
+                <button type="button" class="btn-primary" id="btnSubmitApp">نشر التطبيق 🚀</button>
+            </div>
+
+            <div class="empty-service-box">
+                <div class="grid-icon">
+                    <i class="fa-solid fa-table-cells-large"></i>
+                </div>
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 6px;">خدمات جديدة قريباً</h3>
+                <p style="font-size: 13px; color: var(--text-sub);">نعمل على تجهيز خدمات مفيدة لك. تابعنا لاكتشاف كل جديد.</p>
+            </div>
+        </section>
+
+        <!-- 5. حول -->
+        <section id="tab-about" class="tab-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <h2>حول المنصة</h2>
+                    <p>معلومات عن تطبيقاتي والمطور</p>
+                </div>
+                <div class="section-badge-icon" style="background: #6366f1;">
+                    <i class="fa-regular fa-circle-user"></i>
+                </div>
+            </div>
+
+            <div class="form-card" style="text-align: center; padding: 30px 20px;">
+                <div class="hero-logo-card" style="border: 1px solid var(--border-color);">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>MYAPPS</span>
+                </div>
+                <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">تطبيقاتي | My Apps</h3>
+                <p style="font-size: 14px; color: var(--text-sub); line-height: 1.7; margin-bottom: 18px;">
+                    منصة عربية متخصصة في مشاركة التطبيقات والمشاريع البرمجية والأدوات المفيدة بروابط مباشرة وآمنة، مع ملفات شخصية للمطورين ومعرض صور من داخل التطبيق.
+                </p>
+                <div style="background: var(--bg-color); padding: 12px; border-radius: 14px; font-size: 13px; font-weight: 700;">
+                    تطوير وإدارة: Shanks
+                    <span class="verified-dev-badge"><i class="fa-solid fa-circle-check"></i> المطور</span>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" data-tab="home" id="nav-home">
+            <i class="fa-solid fa-house"></i>
+            <span>الرئيسية</span>
+        </div>
+        <div class="nav-item" data-tab="apps" id="nav-apps">
+            <i class="fa-solid fa-mobile-screen"></i>
+            <span>التطبيقات</span>
+        </div>
+        <div class="nav-item" data-tab="account" id="nav-account">
+            <i class="fa-brands fa-google" style="color: #ea4335;"></i>
+            <span>حسابي</span>
+        </div>
+        <div class="nav-item" data-tab="services" id="nav-services">
+            <i class="fa-solid fa-table-cells-large"></i>
+            <span>الخدمات</span>
+        </div>
+        <div class="nav-item" data-tab="about" id="nav-about">
+            <i class="fa-regular fa-circle-user"></i>
+            <span>حول</span>
+        </div>
+    </nav>
+
+    <!-- نافذة تفاصيل التطبيق + صور من داخل التطبيق + تقييم + تعليقات + تحديث -->
+    <div class="modal-overlay" id="appModal">
+        <div class="modal-box">
+            <button type="button" class="close-modal" id="closeAppModal"><i class="fa-solid fa-xmark"></i></button>
+            <div style="text-align: center; margin-bottom: 14px;">
+                <img id="modalAppIcon" src="" style="width: 80px; height: 80px; border-radius: 20px; object-fit: cover; margin-bottom: 10px; border: 1px solid var(--border-color);">
+                <h3 id="modalAppName" style="font-size: 20px; font-weight: 800;"></h3>
+                <span id="modalAppCat" style="font-size: 12px; color: var(--primary); font-weight: 700;"></span>
+
+                <div class="app-meta-badges">
+                    <span class="meta-pill" id="modalAppSize">📦 غير محدد</span>
+                    <span class="meta-pill" id="modalAppDownloads">⬇️ 0 تنزيل</span>
+                    <span class="meta-pill" id="modalAppAvgRating">⭐ 0.0 (0)</span>
+                </div>
+            </div>
+
+            <p id="modalAppDesc" style="font-size: 14px; color: var(--text-sub); line-height: 1.6; background: var(--bg-color); padding: 14px; border-radius: 14px; margin-bottom: 14px;"></p>
+
+            <div id="modalScreenshotsSection" style="display: none;">
+                <h4 style="font-size: 13px; font-weight: 800; margin-bottom: 8px;">🖼️ صور من داخل التطبيق</h4>
+                <div class="app-screenshots-row" id="modalScreenshotsRow"></div>
+            </div>
+
+            <div class="star-rating-box">
+                <div style="font-size: 13px; font-weight: 800;">قيّم هذا التطبيق</div>
+                <div class="stars-row" id="ratingStarsRow">
+                    <i class="fa-solid fa-star" data-star="1"></i>
+                    <i class="fa-solid fa-star" data-star="2"></i>
+                    <i class="fa-solid fa-star" data-star="3"></i>
+                    <i class="fa-solid fa-star" data-star="4"></i>
+                    <i class="fa-solid fa-star" data-star="5"></i>
+                </div>
+                <small id="userRatingHint" style="font-size: 11px; color: var(--text-sub);">اضغط على النجوم للتقييم</small>
+            </div>
+
+            <div style="background: var(--bg-color); padding: 12px; border-radius: 14px; margin-bottom: 14px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div>
+                    <div id="modalAppUploader" style="font-size: 13px; font-weight: 800;"></div>
+                    <small id="modalUploaderStats" style="font-size: 11px; color: var(--text-sub);"></small>
+                </div>
+                <button type="button" class="btn-success" id="btnOpenPublisherProfile">الملف الشخصي</button>
+            </div>
+
+            <a id="modalDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display: block; text-align: center; text-decoration: none;">
+                <i class="fa-solid fa-download"></i> تحميل التطبيق الآن
+            </a>
+
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <button type="button" id="modalUpdateBtn" class="btn-warning" style="flex:1; padding:10px; display:none;">
+                    <i class="fa-solid fa-pen-to-square"></i> تحديث التطبيق
+                </button>
+                <button type="button" id="modalDeleteBtn" class="btn-danger" style="flex:1; padding:10px; display:none;">
+                    <i class="fa-solid fa-trash"></i> حذف التطبيق
+                </button>
+            </div>
+
+            <div class="comments-box">
+                <h4 style="font-size: 14px; font-weight: 800; margin-bottom: 10px;">💬 التعليقات (<span id="modalCommentsCount">0</span>)</h4>
+                <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                    <input type="text" id="newCommentInput" class="form-control" placeholder="اكتب رأيك أو تعليقك على التطبيق...">
+                    <button type="button" class="btn-primary" id="btnAddComment" style="width: auto; padding: 0 16px; margin: 0;">إرسال</button>
+                </div>
+                <div id="modalCommentsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تحديث التطبيق المنشور -->
+    <div class="modal-overlay" id="editAppModal">
+        <div class="modal-box">
+            <button type="button" class="close-modal" id="closeEditAppModal"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin-bottom: 14px; font-weight: 900;">✏️ تحديث بيانات التطبيق</h3>
+
+            <div class="form-group">
+                <label>اسم التطبيق</label>
+                <input type="text" id="editAppName" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>القسم</label>
+                <select id="editAppCategory" class="form-control">
+                    <option value="أدوات">أدوات</option>
+                    <option value="أمن المعلومات">أمن المعلومات</option>
+                    <option value="ألعاب">ألعاب</option>
+                    <option value="تطبيقات معدلة">تطبيقات معدلة</option>
+                    <option value="برمجة وتطوير">برمجة وتطوير</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>مساحة التطبيق</label>
+                <input type="text" id="editAppSize" class="form-control" placeholder="مثال: 20 MB">
+            </div>
+
+            <div class="form-group">
+                <label>رابط التحميل الجديد</label>
+                <input type="url" id="editAppLink" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>أيقونة جديدة من الجهاز (اختياري)</label>
+                <input type="file" id="editAppIconFile" accept="image/*" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>وصف التطبيق</label>
+                <textarea id="editAppDesc" class="form-control" rows="3"></textarea>
+            </div>
+
+            <button type="button" class="btn-primary" id="btnSaveAppUpdate">حفظ التحديثات</button>
+        </div>
+    </div>
+
+    <!-- نافذة الملف الشخصي لأي مستخدم -->
+    <div class="modal-overlay" id="userProfileModal">
+        <div class="modal-box">
+            <button type="button" class="close-modal" id="closeUserProfileModal"><i class="fa-solid fa-xmark"></i></button>
+            <div style="text-align: center; margin-bottom: 14px;">
+                <div class="hero-logo-card" style="width:68px; height:68px; margin-bottom:10px;">
+                    <i class="fa-solid fa-user" style="font-size:26px;"></i>
+                </div>
+                <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <h3 id="pubProfileName" style="font-size: 19px; font-weight: 900;"></h3>
+                    <span id="pubVerifiedBadge" class="verified-dev-badge" style="display:none;">
+                        <i class="fa-solid fa-circle-check"></i> المطور
+                    </span>
+                </div>
+                <p id="pubProfileEmail" style="font-size: 12px; color: var(--text-sub); margin-top:3px;"></p>
+            </div>
+
+            <div class="profile-stats-grid" style="margin-bottom: 14px;">
+                <div class="stat-box">
+                    <strong id="pubFollowersCount">0</strong>
+                    <span>متابع</span>
+                </div>
+                <div class="stat-box">
+                    <strong id="pubAppsCount">0</strong>
+                    <span>تطبيق منشور</span>
+                </div>
+            </div>
+
+            <button type="button" class="btn-primary" id="btnFollowUser" style="margin-bottom: 14px;">متابعة</button>
+
+            <h4 style="font-size: 14px; font-weight: 800; margin-bottom: 10px;">التطبيقات المنشورة لهذا الحساب</h4>
+            <div id="pubAppsList"></div>
+        </div>
+    </div>
+
+    <!-- نافذة تكبير صورة -->
+    <div class="modal-overlay" id="imageViewerModal" onclick="closeModal('imageViewerModal')">
+        <img id="zoomedImageEl" src="" style="max-width: 95%; max-height: 85vh; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.6);">
+    </div>
+
+    <!-- نافذة الإشعارات -->
+    <div class="modal-overlay" id="notifModal">
+        <div class="modal-box">
+            <button type="button" class="close-modal" id="closeNotifModal"><i class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin-bottom: 15px; font-weight: 800;"><i class="fa-solid fa-bell" style="color: var(--primary);"></i> إشعارات المنصة</h3>
+            <div id="notifList"></div>
+        </div>
+    </div>
+
+    <script>
+        const OWNER_EMAIL = "shanks@gmail.com";
+        const OWNER_PASS = "mhamd2011";
+        const OWNER_FOLLOWERS_COUNT = 1000000;
+        const DEFAULT_ICON = "https://cdn-icons-png.flaticon.com/512/2586/2586488.png";
+
+        let db = null;
+        let currentUser = null;
+        let isRegisterMode = false;
+        let allAppsData = [];
+        let allUsersData = [];
+        let allNotificationsData = [];
+        let followersMap = {};
+        let siteSettings = { uploadsEnabled: true, announcement: "" };
+        let iconMode = 'file';
+        let shotsMode = 'file';
+        let selectedScreenshotDataUrls = [];
+        let viewedPublisherEmail = null;
+        let currentOpenedAppId = null;
+        let editingAppId = null;
+
+        try {
+            currentUser = JSON.parse(localStorage.getItem('myapps_user')) || null;
+        } catch (e) {
+            currentUser = null;
+        }
+
+        function sanitizeKey(email) {
+            return (email || "").toLowerCase().trim().replace(/[.@#$[\]]/g, '_');
+        }
+
+        function isOwnerEmail(email) {
+            return (email || "").toLowerCase().trim() === OWNER_EMAIL;
+        }
+
+        function getDeveloperBadgeHTML(email) {
+            if (!isOwnerEmail(email)) return '';
+            return `<span class="verified-dev-badge"><i class="fa-solid fa-circle-check"></i> المطور</span>`;
+        }
+
+        function formatFollowersDisplay(email) {
+            if (isOwnerEmail(email)) {
+                return OWNER_FOLLOWERS_COUNT.toLocaleString('en-US');
+            }
+            const key = sanitizeKey(email);
+            const count = Object.keys(followersMap[key] || {}).length;
+            return count.toLocaleString('en-US');
+        }
+
+        function initFirebaseSafe() {
+            try {
+                if (typeof firebase !== 'undefined') {
+                    const firebaseConfig = {
+                        databaseURL: "https://shanks-551a9-default-rtdb.firebaseio.com"
+                    };
+                    if (!firebase.apps.length) {
+                        firebase.initializeApp(firebaseConfig);
+                    }
+                    db = firebase.database();
+
+                    listenToApps();
+                    listenToUsers();
+                    listenToNotifications();
+                    listenToFollowers();
+                    listenToSettings();
+                }
+            } catch (err) {
+                console.warn("Firebase init error:", err);
+            }
+        }
+
+        function fileToCompressedDataURL(file, maxWidth = 800, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(ev.target.result);
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function setIconMode(mode) {
+            iconMode = mode;
+            document.getElementById('iconTypeFileBtn').classList.toggle('active', mode === 'file');
+            document.getElementById('iconTypeUrlBtn').classList.toggle('active', mode === 'url');
+            document.getElementById('iconFileBox').style.display = mode === 'file' ? 'block' : 'none';
+            document.getElementById('appIconUrl').style.display = mode === 'url' ? 'block' : 'none';
+        }
+
+        function setShotsMode(mode) {
+            shotsMode = mode;
+            document.getElementById('shotsTypeFileBtn').classList.toggle('active', mode === 'file');
+            document.getElementById('shotsTypeUrlBtn').classList.toggle('active', mode === 'url');
+            document.getElementById('shotsFileBox').style.display = mode === 'file' ? 'block' : 'none';
+            document.getElementById('shotsUrlBox').style.display = mode === 'url' ? 'block' : 'none';
+        }
+
+        function previewIconName(input) {
+            if (input.files && input.files[0]) {
+                document.getElementById('iconFileName').innerText = "✅ " + input.files[0].name;
+            }
+        }
+
+        async function handleScreenshotsSelection(input) {
+            const files = input.files ? Array.from(input.files) : [];
+            const grid = document.getElementById('screenshotsPreviewGrid');
+            const label = document.getElementById('screenshotsLabel');
+            grid.innerHTML = '';
+            selectedScreenshotDataUrls = [];
+
+            if (!files.length) {
+                label.innerText = 'اضغط لاختيار صور من داخل التطبيق';
+                return;
+            }
+
+            label.innerText = `✅ تم اختيار ${files.length} صورة`;
+            for (const f of files) {
+                const dataUrl = await fileToCompressedDataURL(f, 900, 0.75);
+                selectedScreenshotDataUrls.push(dataUrl);
+                const img = document.createElement('img');
+                img.src = dataUrl;
+                img.className = 'gallery-thumb';
+                grid.appendChild(img);
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            const targetSec = document.getElementById('tab-' + tabName);
+            const targetNav = document.getElementById('nav-' + tabName);
+            if (targetSec) targetSec.classList.add('active');
+            if (targetNav) targetNav.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            try { localStorage.setItem('dark_mode', isDark); } catch (e) {}
+            document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun' : 'fa-regular fa-moon';
+        }
+
+        function goToUpload() {
+            switchTab('services');
+            document.getElementById('uploadAppForm').style.display = 'block';
+        }
+
+        function toggleUploadForm() {
+            if (!currentUser) {
+                alert("لازم تسجل دخول الأول في قسم (حسابي) عشان تقدر ترفع تطبيقك!");
+                switchTab('account');
+                return;
+            }
+            if (!currentUser.isOwner && siteSettings.uploadsEnabled === false) {
+                alert("رفع التطبيقات من المستخدمين متوقف حالياً بقرار المالك.");
+                return;
+            }
+            const form = document.getElementById('uploadAppForm');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('authTitle').innerText = isRegisterMode ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
+            document.getElementById('nameGroup').style.display = isRegisterMode ? 'block' : 'none';
+            document.getElementById('authSubmitBtn').innerText = isRegisterMode ? 'تسجيل حساب جديد' : 'دخول';
+            document.getElementById('authToggleText').innerText = isRegisterMode ? 'عندك حساب بالفعل؟' : 'معندكش حساب؟';
+            document.getElementById('authToggleLink').innerText = isRegisterMode ? 'سجل دخول' : 'انشئ حساب جديد';
+        }
+
+        function handleAuth() {
+            const email = document.getElementById('authEmail').value.trim().toLowerCase();
+            const pass = document.getElementById('authPass').value.trim();
+            const name = document.getElementById('regName').value.trim();
+
+            if (!email || !pass) { alert("اكتب الإيميل وكلمة المرور!"); return; }
+
+            if (email === OWNER_EMAIL && pass === OWNER_PASS) {
+                currentUser = { name: "Shanks", email: OWNER_EMAIL, isOwner: true };
+                try { localStorage.setItem('myapps_user', JSON.stringify(currentUser)); } catch (e) {}
+                updateAccountUI();
+                alert("أهلاً بك يا مالك المنصة 👑");
+                return;
+            }
+
+            if (!db) { alert("قاعدة البيانات غير متصلة حالياً."); return; }
+
+            const safeKey = sanitizeKey(email);
+
+            if (isRegisterMode) {
+                if (!name) { alert("اكتب اسمك!"); return; }
+                if (email === OWNER_EMAIL) { alert("الإيميل ده محجوز للمالك!"); return; }
+
+                db.ref('myapps_users/' + safeKey).once('value', snap => {
+                    if (snap.exists()) {
+                        alert("الإيميل ده مسجل قبل كدا، جرب تسجل دخول!");
+                    } else {
+                        const userData = { name, email, pass, isOwner: false, banned: false };
+                        db.ref('myapps_users/' + safeKey).set(userData).then(() => {
+                            currentUser = userData;
+                            try { localStorage.setItem('myapps_user', JSON.stringify(currentUser)); } catch (e) {}
+                            updateAccountUI();
+                            alert("تم إنشاء حسابك بنجاح!");
+                        });
+                    }
+                });
+            } else {
+                db.ref('myapps_users/' + safeKey).once('value', snap => {
+                    if (!snap.exists()) {
+                        alert("الحساب ده مش موجود، اعمل حساب جديد!");
+                    } else {
+                        const data = snap.val();
+                        if (data.banned) {
+                            alert("هذا الحساب محظور من إدارة المنصة.");
+                            return;
+                        }
+                        if (data.pass === pass) {
+                            currentUser = { ...data, email: data.email || email };
+                            try { localStorage.setItem('myapps_user', JSON.stringify(currentUser)); } catch (e) {}
+                            updateAccountUI();
+                        } else {
+                            alert("كلمة المرور غلط!");
+                        }
+                    }
+                });
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            try { localStorage.removeItem('myapps_user'); } catch (e) {}
+            updateAccountUI();
+        }
+
+        function updateAccountUI() {
+            if (currentUser) {
+                document.getElementById('authBox').style.display = 'none';
+                document.getElementById('profileBox').style.display = 'block';
+                document.getElementById('userDisplayName').innerText = currentUser.name;
+                document.getElementById('userDisplayEmail').innerText = currentUser.email;
+
+                const publishedCount = allAppsData.filter(a => a.uploaderEmail === currentUser.email && a.status === 'approved').length;
+                document.getElementById('myFollowersCount').innerText = formatFollowersDisplay(currentUser.email);
+                document.getElementById('myPublishedAppsCount').innerText = publishedCount;
+
+                if (currentUser.isOwner) {
+                    document.getElementById('ownerVerifiedBadge').style.display = 'inline-flex';
+                    document.getElementById('adminDashboard').style.display = 'block';
+                } else {
+                    document.getElementById('ownerVerifiedBadge').style.display = 'none';
+                    document.getElementById('adminDashboard').style.display = 'none';
+                }
+            } else {
+                document.getElementById('authBox').style.display = 'block';
+                document.getElementById('profileBox').style.display = 'none';
+            }
+            renderAllViews();
+        }
+
+        async function submitApp() {
+            if (!currentUser) {
+                alert("سجل دخول الأول!");
+                switchTab('account');
+                return;
+            }
+            if (!currentUser.isOwner && siteSettings.uploadsEnabled === false) {
+                alert("رفع التطبيقات متوقف حالياً.");
+                return;
+            }
+            if (!db) {
+                alert("قاعدة البيانات غير متصلة حالياً.");
+                return;
+            }
+
+            const name = document.getElementById('appName').value.trim();
+            const category = document.getElementById('appCategory').value;
+            const size = document.getElementById('appManualSize').value.trim();
+            const link = document.getElementById('appLinkUrl').value.trim();
+            const desc = document.getElementById('appDesc').value.trim();
+
+            if (!name || !link || !desc) {
+                alert("اكتب اسم التطبيق ورابط التحميل والوصف!");
+                return;
+            }
+
+            const submitBtn = document.getElementById('btnSubmitApp');
+            submitBtn.disabled = true;
+
+            try {
+                let finalIconUrl = DEFAULT_ICON;
+                if (iconMode === 'file') {
+                    const iconInput = document.getElementById('appIconFile');
+                    if (iconInput.files && iconInput.files[0]) {
+                        finalIconUrl = await fileToCompressedDataURL(iconInput.files[0], 300, 0.8);
+                    }
+                } else {
+                    finalIconUrl = document.getElementById('appIconUrl').value.trim() || DEFAULT_ICON;
+                }
+
+                let screenshotsUrls = [];
+                if (shotsMode === 'file') {
+                    screenshotsUrls = [...selectedScreenshotDataUrls];
+                } else {
+                    const rawUrls = document.getElementById('appScreenshotsUrls').value.trim();
+                    if (rawUrls) {
+                        screenshotsUrls = rawUrls.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+                    }
+                }
+
+                const status = currentUser.isOwner ? 'approved' : 'pending';
+
+                await db.ref('myapps_list').push({
+                    name,
+                    category,
+                    size,
+                    icon: finalIconUrl,
+                    link,
+                    screenshots: screenshotsUrls,
+                    desc,
+                    featured: false,
+                    downloads: 0,
+                    uploaderName: currentUser.name,
+                    uploaderEmail: currentUser.email,
+                    status,
+                    timestamp: Date.now()
+                });
+
+                document.getElementById('appName').value = '';
+                document.getElementById('appManualSize').value = '';
+                document.getElementById('appLinkUrl').value = '';
+                document.getElementById('appIconUrl').value = '';
+                document.getElementById('appIconFile').value = '';
+                document.getElementById('appScreenshotsInput').value = '';
+                document.getElementById('appScreenshotsUrls').value = '';
+                document.getElementById('screenshotsPreviewGrid').innerHTML = '';
+                document.getElementById('appDesc').value = '';
+                selectedScreenshotDataUrls = [];
+                document.getElementById('iconFileName').innerText = 'اضغط لاختيار صورة الأيقونة من الجهاز';
+                document.getElementById('screenshotsLabel').innerText = 'اضغط لاختيار صور من داخل التطبيق';
+                submitBtn.disabled = false;
+                document.getElementById('uploadAppForm').style.display = 'none';
+
+                if (currentUser.isOwner) {
+                    alert("تم نشر التطبيق بنجاح 👑");
+                    switchTab('apps');
+                } else {
+                    alert("تم إرسال التطبيق! هيظهر بعد موافقة المالك.");
+                    switchTab('account');
+                }
+            } catch (err) {
+                console.error(err);
+                submitBtn.disabled = false;
+                alert("حصل خطأ أثناء حفظ التطبيق.");
+            }
+        }
+
+        function openEditAppModal(appId) {
+            const app = allAppsData.find(a => a.id === appId);
+            if (!app) return;
+            editingAppId = app.id;
+
+            document.getElementById('editAppName').value = app.name || '';
+            document.getElementById('editAppCategory').value = app.category || 'أدوات';
+            document.getElementById('editAppSize').value = app.size || '';
+            document.getElementById('editAppLink').value = app.link || '';
+            document.getElementById('editAppIconFile').value = '';
+            document.getElementById('editAppDesc').value = app.desc || '';
+
+            closeModal('appModal');
+            document.getElementById('editAppModal').style.display = 'flex';
+        }
+
+        async function saveAppUpdate() {
+            if (!db || !editingAppId) return;
+            const app = allAppsData.find(a => a.id === editingAppId);
+            if (!app) return;
+
+            const name = document.getElementById('editAppName').value.trim();
+            const category = document.getElementById('editAppCategory').value;
+            const size = document.getElementById('editAppSize').value.trim();
+            const link = document.getElementById('editAppLink').value.trim();
+            const desc = document.getElementById('editAppDesc').value.trim();
+
+            if (!name || !link || !desc) {
+                alert("املأ الاسم ورابط التحميل والوصف!");
+                return;
+            }
+
+            let updatedIcon = app.icon || DEFAULT_ICON;
+            const iconFileInput = document.getElementById('editAppIconFile');
+            if (iconFileInput.files && iconFileInput.files[0]) {
+                updatedIcon = await fileToCompressedDataURL(iconFileInput.files[0], 300, 0.8);
+            }
+
+            await db.ref('myapps_list/' + editingAppId).update({
+                name,
+                category,
+                size,
+                link,
+                icon: updatedIcon,
+                desc,
+                updatedAt: Date.now()
+            });
+
+            alert("تم تحديث بيانات التطبيق بنجاح ✅");
+            closeModal('editAppModal');
+        }
+
+        function listenToApps() {
+            db.ref('myapps_list').on('value', snap => {
+                allAppsData = [];
+                snap.forEach(child => allAppsData.push({ id: child.key, ...child.val() }));
+                allAppsData.sort((a, b) => {
+                    if (a.featured && !b.featured) return -1;
+                    if (!a.featured && b.featured) return 1;
+                    return (b.timestamp || 0) - (a.timestamp || 0);
+                });
+                updateAccountUI();
+                if (currentOpenedAppId && document.getElementById('appModal').style.display === 'flex') {
+                    openAppDetails(currentOpenedAppId);
+                }
+            });
+        }
+
+        function listenToUsers() {
+            db.ref('myapps_users').on('value', snap => {
+                allUsersData = [];
+                snap.forEach(child => allUsersData.push({ key: child.key, ...child.val() }));
+                renderAdminPanel();
+            });
+        }
+
+        function listenToFollowers() {
+            db.ref('myapps_followers').on('value', snap => {
+                followersMap = snap.val() || {};
+                updateAccountUI();
+            });
+        }
+
+        function listenToSettings() {
+            db.ref('myapps_settings').on('value', snap => {
+                const val = snap.val() || {};
+                siteSettings = {
+                    uploadsEnabled: val.uploadsEnabled !== false,
+                    announcement: val.announcement || ""
+                };
+                const annBox = document.getElementById('globalAnnouncementBox');
+                const annText = document.getElementById('globalAnnouncementText');
+                if (siteSettings.announcement) {
+                    annText.innerText = siteSettings.announcement;
+                    annBox.style.display = 'flex';
+                } else {
+                    annBox.style.display = 'none';
+                }
+                const statusEl = document.getElementById('uploadSystemStatusText');
+                if (statusEl) {
+                    statusEl.innerText = siteSettings.uploadsEnabled ? "الحالة الحالية: مفتوح للمستخدمين" : "الحالة الحالية: مغلق مؤقتاً";
+                }
+            });
+        }
+
+        function calcRatingStats(ratingsObj) {
+            if (!ratingsObj) return { avg: 0, avgText: "0.0", count: 0 };
+            const vals = Object.values(ratingsObj).map(Number).filter(n => n > 0);
+            if (!vals.length) return { avg: 0, avgText: "0.0", count: 0 };
+            const sum = vals.reduce((a, b) => a + b, 0);
+            const avgNum = sum / vals.length;
+            return { avg: avgNum, avgText: avgNum.toFixed(1), count: vals.length };
+        }
+
+        function renderTopRated(approvedApps) {
+            const topSection = document.getElementById('topRatedSection');
+            const topList = document.getElementById('topRatedList');
+
+            const ratedApps = approvedApps
+                .map(app => ({ app, stats: calcRatingStats(app.ratings) }))
+                .filter(item => item.stats.count > 0)
+                .sort((a, b) => (b.stats.avg - a.stats.avg) || (b.stats.count - a.stats.count))
+                .slice(0, 6);
+
+            if (!ratedApps.length) {
+                topSection.style.display = 'none';
+                return;
+            }
+
+            topSection.style.display = 'block';
+            topList.innerHTML = ratedApps.map(({ app, stats }) => `
+                <div class="top-rated-mini-card" onclick="openAppDetails('${app.id}')">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                        <img src="${app.icon || DEFAULT_ICON}" style="width:38px; height:38px; border-radius:10px; object-fit:cover;">
+                        <div style="overflow:hidden;">
+                            <div style="font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${app.name}</div>
+                            <small style="font-size:11px; color:#f59e0b; font-weight:800;">⭐ ${stats.avgText} (${stats.count})</small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAllViews() {
+            const searchQuery = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const approvedApps = allAppsData.filter(a => a.status === 'approved');
+            const pendingApps = allAppsData.filter(a => a.status === 'pending');
+
+            renderTopRated(approvedApps);
+
+            const filtered = approvedApps.filter(a =>
+                (a.name || '').toLowerCase().includes(searchQuery) ||
+                (a.category || '').toLowerCase().includes(searchQuery)
+            );
+
+            document.getElementById('allAppsList').innerHTML = filtered.length
+                ? filtered.map(app => createAppCardHTML(app)).join('')
+                : '<p style="text-align:center; color:var(--text-sub); padding:20px;">مفيش تطبيقات متاحة حالياً.</p>';
+
+            document.getElementById('homeLatestApps').innerHTML = approvedApps.length
+                ? approvedApps.slice(0, 3).map(app => createAppCardHTML(app)).join('')
+                : '<p style="text-align:center; color:var(--text-sub); padding:15px;">لا توجد تطبيقات مضافة بعد.</p>';
+
+            if (currentUser) {
+                const myApps = allAppsData.filter(a => a.uploaderEmail === currentUser.email);
+                document.getElementById('myUploadedApps').innerHTML = myApps.length
+                    ? myApps.map(app => `
+                        <div class="app-card" onclick="openAppDetails('${app.id}')">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                <div>
+                                    <h4>${app.name}</h4>
+                                    <span style="font-size:12px; color:${app.status === 'approved' ? '#10b981' : '#f59e0b'}; font-weight:700;">
+                                        ${app.status === 'approved' ? '● منشور ومتاح' : '⏳ قيد المراجعة'}
+                                    </span>
+                                </div>
+                                <div style="display:flex; gap:6px;" onclick="event.stopPropagation();">
+                                    <button type="button" class="btn-warning" onclick="openEditAppModal('${app.id}')">تحديث</button>
+                                    <button type="button" class="btn-danger" onclick="deleteApp('${app.id}')">حذف</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')
+                    : '<p style="font-size:13px; color:var(--text-sub);">لم تقم برفع أي تطبيقات بعد.</p>';
+            }
+
+            renderAdminPanel(approvedApps, pendingApps);
+        }
+
+        function renderAdminPanel(approvedApps = [], pendingApps = []) {
+            if (!currentUser || !currentUser.isOwner) return;
+
+            const approvedList = approvedApps.length ? approvedApps : allAppsData.filter(a => a.status === 'approved');
+            const pendingList = pendingApps.length ? pendingApps : allAppsData.filter(a => a.status === 'pending');
+
+            document.getElementById('adminTotalUsersCount').innerText = allUsersData.length + 1;
+            document.getElementById('adminApprovedCount').innerText = approvedList.length;
+            document.getElementById('adminPendingCount').innerText = pendingList.length;
+
+            document.getElementById('pendingAppsList').innerHTML = pendingList.length
+                ? pendingList.map(app => `
+                    <div style="background:var(--bg-color); padding:12px; border-radius:14px; margin-bottom:10px;">
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                            <img src="${app.icon || DEFAULT_ICON}" style="width:45px; height:45px; border-radius:10px; object-fit:cover;">
+                            <div>
+                                <h4 style="font-size:14px;">${app.name} (${app.category})</h4>
+                                <span style="font-size:11px; color:var(--text-sub);">بواسطة: ${app.uploaderName}</span>
+                            </div>
+                        </div>
+                        <p style="font-size:12px; margin-bottom:8px;">${app.desc}</p>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn-success" onclick="approveApp('${app.id}')">✅ موافقة</button>
+                            <button type="button" class="btn-danger" onclick="deleteApp('${app.id}')">❌ رفض</button>
+                        </div>
+                    </div>
+                `).join('')
+                : '<p style="font-size:12px; color:var(--text-sub);">لا توجد طلبات معلقة.</p>';
+
+            document.getElementById('adminPublishedAppsList').innerHTML = approvedList.length
+                ? approvedList.map(app => `
+                    <div style="background:var(--bg-color); padding:10px 12px; border-radius:12px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <span style="font-size:13px; font-weight:700;">${app.name} ${app.featured ? '⭐' : ''}</span>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn-success" onclick="openEditAppModal('${app.id}')">تحديث</button>
+                            <button type="button" class="btn-warning" onclick="toggleFeaturedApp('${app.id}', ${!!app.featured})">${app.featured ? 'إلغاء' : 'تمييز'}</button>
+                            <button type="button" class="btn-danger" onclick="deleteApp('${app.id}')">حذف</button>
+                        </div>
+                    </div>
+                `).join('')
+                : '<p style="font-size:12px; color:var(--text-sub);">لا توجد تطبيقات منشورة.</p>';
+
+            document.getElementById('adminUsersList').innerHTML = allUsersData.length
+                ? allUsersData.map(u => `
+                    <div style="background:var(--bg-color); padding:10px 12px; border-radius:12px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">${u.name || 'مستخدم'}</div>
+                            <small style="font-size:11px; color:var(--text-sub);">${u.email}</small>
+                        </div>
+                        <button type="button" class="${u.banned ? 'btn-success' : 'btn-danger'}" onclick="toggleBanUser('${u.key}', ${!!u.banned})">
+                            ${u.banned ? 'فك الحظر' : 'حظر'}
+                        </button>
+                    </div>
+                `).join('')
+                : '<p style="font-size:12px; color:var(--text-sub);">لا توجد حسابات مستخدمين مسجلة بعد.</p>';
+        }
+
+        function createAppCardHTML(app) {
+            const rStats = calcRatingStats(app.ratings);
+            const dlCount = app.downloads || 0;
+            const uploaderName = app.uploaderName || 'مستخدم';
+            const badgeHtml = getDeveloperBadgeHTML(app.uploaderEmail);
+
+            return `
+                <div class="app-card ${app.featured ? 'featured-card' : ''}" onclick="openAppDetails('${app.id}')">
+                    <div class="app-card-top">
+                        <img src="${app.icon || DEFAULT_ICON}" class="app-icon" onerror="this.src='${DEFAULT_ICON}'">
+                        <div class="app-info">
+                            ${app.featured ? '<span class="featured-tag">⭐ تطبيق مميز</span>' : ''}
+                            <h3>${app.name}</h3>
+                            <p>${app.desc}</p>
+                            <div style="margin-top:6px; font-size:11px; color:var(--text-sub);">
+                                بواسطة: <strong>${uploaderName}</strong> ${badgeHtml}
+                            </div>
+                        </div>
+                        <button type="button" class="app-arrow-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                    </div>
+                    <div class="app-card-footer">
+                        <span class="app-category"><i class="fa-solid fa-table-cells-large"></i> ${app.category} ${app.size ? '• ' + app.size : ''}</span>
+                        <span class="app-status">⭐ ${rStats.avgText} • ⬇️ ${dlCount}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function incrementAppDownload(appId) {
+            if (!db || !appId) return;
+            db.ref(`myapps_list/${appId}/downloads`).transaction(curr => (curr || 0) + 1);
+        }
+
+        function rateApp(appId, stars) {
+            if (!currentUser) {
+                alert("سجل دخول الأول عشان تقدر تقيّم التطبيق!");
+                return;
+            }
+            if (!db || !appId) return;
+            const userKey = sanitizeKey(currentUser.email);
+            db.ref(`myapps_list/${appId}/ratings/${userKey}`).set(stars).then(() => {
+                highlightStars(stars);
+                document.getElementById('userRatingHint').innerText = `تقييمك الحالي: ${stars} من 5 نجوم ⭐`;
+            });
+        }
+
+        function highlightStars(count) {
+            document.querySelectorAll('#ratingStarsRow i').forEach(star => {
+                const val = Number(star.getAttribute('data-star'));
+                star.classList.toggle('active', val <= count);
+            });
+        }
+
+        function addAppComment() {
+            if (!currentUser) {
+                alert("سجل دخول الأول عشان تكتب تعليق!");
+                return;
+            }
+            if (!db || !currentOpenedAppId) return;
+            const input = document.getElementById('newCommentInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            db.ref(`myapps_list/${currentOpenedAppId}/comments`).push({
+                userName: currentUser.name,
+                userEmail: currentUser.email,
+                text,
+                date: new Date().toLocaleDateString('ar-EG')
+            }).then(() => {
+                input.value = '';
+            });
+        }
+
+        function deleteAppComment(appId, commentId) {
+            if (!db) return;
+            db.ref(`myapps_list/${appId}/comments/${commentId}`).remove();
+        }
+
+        function renderAppComments(app) {
+            const commentsObj = app.comments || {};
+            const list = Object.keys(commentsObj).map(k => ({ id: k, ...commentsObj[k] })).reverse();
+            document.getElementById('modalCommentsCount').innerText = list.length;
+
+            const listEl = document.getElementById('modalCommentsList');
+            if (!list.length) {
+                listEl.innerHTML = '<p style="font-size:12px; color:var(--text-sub); text-align:center;">لا توجد تعليقات بعد. كن أول من يعلّق!</p>';
+                return;
+            }
+
+            listEl.innerHTML = list.map(c => {
+                const canDelete = currentUser && (currentUser.isOwner || currentUser.email === c.userEmail);
+                return `
+                    <div class="comment-item">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <strong style="font-size:12px; color:var(--primary);">${c.userName} ${getDeveloperBadgeHTML(c.userEmail)}</strong>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <small style="font-size:10px; color:var(--text-sub);">${c.date || ''}</small>
+                                ${canDelete ? `<i class="fa-solid fa-trash" style="color:#ef4444; cursor:pointer; font-size:11px;" onclick="deleteAppComment('${app.id}', '${c.id}')"></i>` : ''}
+                            </div>
+                        </div>
+                        <p style="margin:0; line-height:1.5;">${c.text}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openAppDetails(appId) {
+            const app = allAppsData.find(a => a.id === appId);
+            if (!app) return;
+
+            currentOpenedAppId = app.id;
+            viewedPublisherEmail = app.uploaderEmail;
+
+            const ratingStats = calcRatingStats(app.ratings);
+            const downloadsCount = app.downloads || 0;
+
+            document.getElementById('modalAppIcon').src = app.icon || DEFAULT_ICON;
+            document.getElementById('modalAppName').innerText = app.name;
+            document.getElementById('modalAppCat').innerText = app.category;
+            document.getElementById('modalAppSize').innerText = `📦 ${app.size || 'غير محدد'}`;
+            document.getElementById('modalAppDownloads').innerText = `⬇️ ${downloadsCount} تنزيل`;
+            document.getElementById('modalAppAvgRating').innerText = `⭐ ${ratingStats.avgText} (${ratingStats.count})`;
+            document.getElementById('modalAppDesc').innerText = app.desc;
+            document.getElementById('modalAppUploader').innerHTML = `الناشر: ${app.uploaderName || 'مستخدم'} ${getDeveloperBadgeHTML(app.uploaderEmail)}`;
+
+            const myStars = (currentUser && app.ratings) ? (app.ratings[sanitizeKey(currentUser.email)] || 0) : 0;
+            highlightStars(myStars);
+            document.getElementById('userRatingHint').innerText = myStars ? `تقييمك الحالي: ${myStars} من 5 نجوم ⭐` : 'اضغط على النجوم للتقييم';
+
+            const followersText = formatFollowersDisplay(app.uploaderEmail);
+            const pubAppsCount = allAppsData.filter(a => a.uploaderEmail === app.uploaderEmail && a.status === 'approved').length;
+            document.getElementById('modalUploaderStats').innerText = `${followersText} متابع • ${pubAppsCount} تطبيق منشور`;
+
+            const shotsSection = document.getElementById('modalScreenshotsSection');
+            const shotsRow = document.getElementById('modalScreenshotsRow');
+            const shots = Array.isArray(app.screenshots) ? app.screenshots : [];
+
+            if (shots.length > 0) {
+                shotsSection.style.display = 'block';
+                shotsRow.innerHTML = shots.map(url => `<img src="${url}" onclick="zoomImage('${url}')">`).join('');
+            } else {
+                shotsSection.style.display = 'none';
+                shotsRow.innerHTML = '';
+            }
+
+            const dlBtn = document.getElementById('modalDownloadBtn');
+            dlBtn.href = app.link;
+            dlBtn.onclick = () => incrementAppDownload(app.id);
+
+            const canManage = currentUser && (currentUser.isOwner || currentUser.email === app.uploaderEmail);
+            const updBtn = document.getElementById('modalUpdateBtn');
+            const delBtn = document.getElementById('modalDeleteBtn');
+
+            if (canManage) {
+                updBtn.style.display = 'block';
+                updBtn.onclick = () => openEditAppModal(app.id);
+            } else {
+                updBtn.style.display = 'none';
+            }
+
+            if (currentUser && currentUser.isOwner) {
+                delBtn.style.display = 'block';
+                delBtn.onclick = () => {
+                    deleteApp(app.id);
+                    closeModal('appModal');
+                };
+            } else {
+                delBtn.style.display = 'none';
+            }
+
+            renderAppComments(app);
+            document.getElementById('appModal').style.display = 'flex';
+        }
+
+        function openUserProfile(email) {
+            if (!email) return;
+            viewedPublisherEmail = email;
+            const ownerAccount = isOwnerEmail(email);
+            const userObj = allUsersData.find(u => (u.email || '').toLowerCase() === email.toLowerCase());
+            const displayName = ownerAccount ? "Shanks" : (userObj?.name || "مستخدم");
+            const pubKey = sanitizeKey(email);
+            const followersObj = followersMap[pubKey] || {};
+            const pubApps = allAppsData.filter(a => (a.uploaderEmail || '').toLowerCase() === email.toLowerCase() && a.status === 'approved');
+
+            document.getElementById('pubProfileName').innerText = displayName;
+            document.getElementById('pubVerifiedBadge').style.display = ownerAccount ? 'inline-flex' : 'none';
+            document.getElementById('pubProfileEmail').innerText = email;
+            document.getElementById('pubFollowersCount').innerText = formatFollowersDisplay(email);
+            document.getElementById('pubAppsCount').innerText = pubApps.length;
+
+            const followBtn = document.getElementById('btnFollowUser');
+            if (currentUser && currentUser.email.toLowerCase() === email.toLowerCase()) {
+                followBtn.style.display = 'none';
+            } else {
+                followBtn.style.display = 'block';
+                const isFollowing = currentUser ? !!followersObj[sanitizeKey(currentUser.email)] : false;
+                followBtn.innerText = isFollowing ? "إلغاء المتابعة ✓" : "متابعة +";
+            }
+
+            document.getElementById('pubAppsList').innerHTML = pubApps.length
+                ? pubApps.map(a => `
+                    <div class="app-card" style="padding:12px; margin-bottom:10px;" onclick="closeModal('userProfileModal'); openAppDetails('${a.id}');">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="${a.icon || DEFAULT_ICON}" style="width:46px; height:46px; border-radius:12px; object-fit:cover;">
+                            <div>
+                                <h4 style="font-size:14px;">${a.name}</h4>
+                                <small style="color:var(--text-sub);">${a.category}</small>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')
+                : '<p style="font-size:13px; color:var(--text-sub); text-align:center;">لا توجد تطبيقات منشورة.</p>';
+
+            closeModal('appModal');
+            document.getElementById('userProfileModal').style.display = 'flex';
+        }
+
+        function toggleFollowViewedUser() {
+            if (!currentUser) {
+                alert("سجل دخول الأول عشان تقدر تتابع الحسابات!");
+                closeModal('userProfileModal');
+                switchTab('account');
+                return;
+            }
+            if (!db || !viewedPublisherEmail) return;
+
+            const targetKey = sanitizeKey(viewedPublisherEmail);
+            const myKey = sanitizeKey(currentUser.email);
+            const ref = db.ref(`myapps_followers/${targetKey}/${myKey}`);
+
+            ref.once('value', snap => {
+                if (snap.exists()) {
+                    ref.remove().then(() => openUserProfile(viewedPublisherEmail));
+                } else {
+                    ref.set(true).then(() => openUserProfile(viewedPublisherEmail));
+                }
+            });
+        }
+
+        function zoomImage(url) {
+            document.getElementById('zoomedImageEl').src = url;
+            document.getElementById('imageViewerModal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function approveApp(appId) {
+            if (!db) return;
+            db.ref('myapps_list/' + appId).update({ status: 'approved' });
+        }
+
+        function deleteApp(appId) {
+            if (!db) return;
+            if (confirm("متأكد إنك عايز تحذف التطبيق ده؟")) {
+                db.ref('myapps_list/' + appId).remove();
+            }
+        }
+
+        function toggleFeaturedApp(appId, currentFeatured) {
+            if (!db) return;
+            db.ref('myapps_list/' + appId).update({ featured: !currentFeatured });
+        }
+
+        function toggleBanUser(userKey, currentBanned) {
+            if (!db) return;
+            db.ref('myapps_users/' + userKey).update({ banned: !currentBanned });
+        }
+
+        function clearPendingApps() {
+            if (!db) return;
+            const pending = allAppsData.filter(a => a.status === 'pending');
+            if (!pending.length) { alert("لا توجد طلبات معلقة لمسحها."); return; }
+            if (!confirm(`سيتم حذف ${pending.length} طلب معلق. متأكد؟`)) return;
+            pending.forEach(app => db.ref('myapps_list/' + app.id).remove());
+        }
+
+        function saveAnnouncement() {
+            if (!db) return;
+            const text = document.getElementById('adminAnnouncementInput').value.trim();
+            db.ref('myapps_settings/announcement').set(text).then(() => alert("تم حفظ شريط التنبيه!"));
+        }
+
+        function clearAnnouncement() {
+            if (!db) return;
+            document.getElementById('adminAnnouncementInput').value = '';
+            db.ref('myapps_settings/announcement').set("");
+        }
+
+        function toggleUploadsSystem() {
+            if (!db) return;
+            db.ref('myapps_settings/uploadsEnabled').set(!siteSettings.uploadsEnabled);
+        }
+
+        function sendNotification() {
+            if (!db) { alert("قاعدة البيانات غير متصلة حالياً."); return; }
+            const text = document.getElementById('adminNotifText').value.trim();
+            if (!text) return;
+            db.ref('myapps_notifications').push({
+                text,
+                date: new Date().toLocaleDateString('ar-EG')
+            }).then(() => {
+                document.getElementById('adminNotifText').value = '';
+                alert("تم نشر الإشعار بنجاح!");
+            });
+        }
+
+        function deleteNotification(notifId) {
+            if (!db || !currentUser?.isOwner) return;
+            db.ref('myapps_notifications/' + notifId).remove();
+        }
+
+        function listenToNotifications() {
+            db.ref('myapps_notifications').on('value', snap => {
+                allNotificationsData = [];
+                snap.forEach(c => allNotificationsData.push({ id: c.key, ...c.val() }));
+                allNotificationsData.reverse();
+
+                if (allNotificationsData.length > 0) {
+                    document.getElementById('notifDot').style.display = 'block';
+                }
+
+                const isOwner = !!(currentUser && currentUser.isOwner);
+                document.getElementById('notifList').innerHTML = allNotificationsData.length
+                    ? allNotificationsData.map(n => `
+                        <div style="background:var(--bg-color); padding:12px; border-radius:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <div>
+                                <p style="font-size:14px; font-weight:600; margin-bottom:4px;">${n.text}</p>
+                                <span style="font-size:11px; color:var(--text-sub);">${n.date}</span>
+                            </div>
+                            ${isOwner ? `<button type="button" class="btn-danger" onclick="deleteNotification('${n.id}')">حذف</button>` : ''}
+                        </div>
+                    `).join('')
+                    : '<p style="text-align:center; color:var(--text-sub);">لا توجد إشعارات حالياً.</p>';
+            });
+        }
+
+        function openNotifications() {
+            document.getElementById('notifDot').style.display = 'none';
+            document.getElementById('notifModal').style.display = 'flex';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                if (localStorage.getItem('dark_mode') === 'true') {
+                    document.body.classList.add('dark-mode');
+                    document.getElementById('themeIcon').className = 'fa-solid fa-sun';
+                }
+            } catch (e) {}
+
+            document.querySelectorAll('.nav-item[data-tab]').forEach(item => {
+                item.addEventListener('click', () => switchTab(item.getAttribute('data-tab')));
+            });
+
+            document.getElementById('btnOpenNotif').addEventListener('click', openNotifications);
+            document.getElementById('btnThemeToggle').addEventListener('click', toggleDarkMode);
+            document.getElementById('btnBrowseApps').addEventListener('click', () => switchTab('apps'));
+            document.getElementById('btnPromoUpload').addEventListener('click', goToUpload);
+            document.getElementById('btnToggleUploadForm').addEventListener('click', toggleUploadForm);
+            document.getElementById('btnSubmitApp').addEventListener('click', submitApp);
+            document.getElementById('authSubmitBtn').addEventListener('click', handleAuth);
+            document.getElementById('authToggleLink').addEventListener('click', toggleAuthMode);
+            document.getElementById('btnLogout').addEventListener('click', logout);
+            document.getElementById('btnSendNotif').addEventListener('click', sendNotification);
+            document.getElementById('btnSaveAnnouncement').addEventListener('click', saveAnnouncement);
+            document.getElementById('btnClearAnnouncement').addEventListener('click', clearAnnouncement);
+            document.getElementById('btnToggleUploadsSystem').addEventListener('click', toggleUploadsSystem);
+            document.getElementById('btnClearPendingApps').addEventListener('click', clearPendingApps);
+            document.getElementById('btnOpenPublisherProfile').addEventListener('click', () => openUserProfile(viewedPublisherEmail));
+            document.getElementById('btnFollowUser').addEventListener('click', toggleFollowViewedUser);
+            document.getElementById('btnAddComment').addEventListener('click', addAppComment);
+            document.getElementById('btnSaveAppUpdate').addEventListener('click', saveAppUpdate);
+            document.getElementById('searchInput').addEventListener('keyup', renderAllViews);
+            document.getElementById('closeAppModal').addEventListener('click', () => closeModal('appModal'));
+            document.getElementById('closeEditAppModal').addEventListener('click', () => closeModal('editAppModal'));
+            document.getElementById('closeUserProfileModal').addEventListener('click', () => closeModal('userProfileModal'));
+            document.getElementById('closeNotifModal').addEventListener('click', () => closeModal('notifModal'));
+
+            document.querySelectorAll('#ratingStarsRow i').forEach(star => {
+                star.addEventListener('click', () => {
+                    const val = Number(star.getAttribute('data-star'));
+                    rateApp(currentOpenedAppId, val);
+                });
+            });
+
+            updateAccountUI();
+            initFirebaseSafe();
+        });
+    </script>
+</body>
+</html><ship-page-badge data-variant="pill"></ship-page-badge><oft-o6dzfel><template shadowrootmode="open"><style>:host{all:initial!important;display:block!important}*{box-sizing:border-box;margin:0}.badge{display:grid;align-items:center;background:#264fc5;color:#e2e9ff;font:500 10px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}a{color:inherit;text-decoration:none}a:hover{color:#fff}svg{display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.mark{display:flex;color:#fff}.mark svg{width:22px;height:22px;fill:currentColor;stroke:none}.brand{display:flex;align-items:center;gap:6px;white-space:nowrap}.brand strong{font-size:13px;font-weight:800;letter-spacing:-.3px;color:#fff}.brand svg{width:11px;height:11px}.hide,.report{white-space:nowrap;text-decoration:underline;text-decoration-color:#ffffff66;text-underline-offset:2px}.hide:hover,.report:hover{text-decoration-color:#fff}.report{padding-left:10px;border-left:1px solid #ffffff40}.close{display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-left:1px solid #ffffff40;background:none;color:inherit;cursor:pointer}.close:hover{color:#fff;background:#ffffff20}.close svg{width:14px;height:14px}:focus-visible{outline:2px solid #fff;outline-offset:2px}.pill{grid-template-columns:auto auto auto;padding:6px 5px 6px 11px;border-radius:999px;box-shadow:inset 0 1px 0 #ffffff20,0 8px 24px #17274138}.pill .mark{grid-row:1/3;margin-right:9px}.pill .brand{grid-column:2}.pill .links{grid-column:2;grid-row:2;display:flex;gap:10px;margin-top:1px}.pill .close{grid-column:3;grid-row:1/3;margin-left:11px;border-radius:0 999px 999px 0}.bar{grid-template-columns:1fr auto auto auto auto 1fr;column-gap:10px;min-height:36px;padding-left:12px}.bar .mark{grid-column:2}.bar .mark svg{width:20px;height:20px}.bar .brand{grid-column:3}.bar .links{display:contents}.bar .hide{grid-column:4;padding-left:10px;border-left:1px solid #ffffff40;line-height:16px;overflow:hidden;text-overflow:ellipsis}.bar .report{grid-column:5;line-height:16px}.bar .close{grid-column:6;justify-self:end;width:40px;height:36px;border-left:0}@media (max-width:400px){.bar .on{display:none}}@media (max-width:359px){.bar{column-gap:8px;padding-left:6px}.bar .brand svg{display:none}.bar .hide,.bar .report{padding-left:8px}}@media print{:host{display:none!important}}:host{position:fixed!important;right:max(16px,env(safe-area-inset-right))!important;bottom:max(16px,env(safe-area-inset-bottom))!important;z-index:2147483647!important}</style><aside class="badge pill" aria-label="Hosted on ship.page"><a class="mark" href="https://ship.page/b/even-port-e0qzx?v=pill" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16.00 18.00 16.00 41.00 Q26.50 33.10 37.00 34.00 L42.528 18.024 33.540 20.320 35.941 11.353 Q25.970 11.076 16.00 18.00Z"/><path d="M6 45 30 47 58 30 48 55H18Z"/><path d="M38.034 10.653 43.249 15.938 36.354 17.534Z"/></svg></a><a class="brand" href="https://ship.page/b/even-port-e0qzx?v=pill" target="_blank" rel="noopener"><span><span class="on">Hosted on </span><strong>ship.page</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><span class="links"><a class="hide" href="https://ship.page/b/even-port-e0qzx?v=pill&amp;to=hide" target="_blank" rel="noopener">Hide this on my drops</a><a class="report" href="https://ship.page/b/even-port-e0qzx?v=pill&amp;to=report" target="_blank" rel="noopener">Report</a></span><button class="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></aside></template></oft-o6dzfel><script>(()=>{const s=document.currentScript,h=s&&s.previousElementSibling;let D=h&&h.previousElementSibling;if(s)s.remove();if(!h||h.localName!=="oft-o6dzfel")return;if(D&&D.localName!=="ship-page-badge")D=null;let r=h.shadowRoot;if(!r){const t=h.querySelector("template");if(!t)return;r=h.attachShadow({mode:"open"});r.append(t.content);t.remove()}const k="ship.page:badge",v="gc6bdk",x=()=>{h.remove();D&&D.remove()};try{if(sessionStorage.getItem(k)===v){x();return}}catch(e){}if(D){const y=()=>{const q=h.getBoundingClientRect();D.style.cssText="display:block;position:fixed;margin:0;padding:0;border:0;pointer-events:none;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:"+q.width+"px;height:"+q.height+"px"};y();new ResizeObserver(y).observe(h)}r.querySelector(".close").addEventListener("click",()=>{x();try{sessionStorage.setItem(k,v)}catch(e){}})})()</script>
